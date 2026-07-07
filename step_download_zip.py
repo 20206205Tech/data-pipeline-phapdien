@@ -1,4 +1,5 @@
 import os
+import random
 import shutil
 import zipfile
 from datetime import datetime
@@ -24,7 +25,10 @@ PATH_EXTRACT_DIR = os.path.join(config_by_path.PATH_FOLDER_OUTPUT, "extracted")
 
 def download_file(url, dest_path):
     logger.info(f"🚀 Đang tải file từ: {url}")
-    response = requests.get(url, stream=True, timeout=60)
+    proxy_url = f"https://{random.choice(env.PROXY_GATEWAYS)}/"
+    proxy_payload = {"url": url, "method": "GET"}
+
+    response = requests.post(proxy_url, json=proxy_payload, stream=True, timeout=60)
     response.raise_for_status()
 
     with open(dest_path, "wb") as f:

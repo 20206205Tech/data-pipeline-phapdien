@@ -59,3 +59,12 @@ QDRANT_COLLECTION_NAME = (
     if ENVIRONMENT == "development"
     else "prod_phap_dien_vectors"
 )
+
+
+
+
+
+PROXY_GATEWAYS = ["20206205.work.gd", "toeic.work.gd", "hust.work.gd"]
+
+
+
