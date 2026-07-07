@@ -5,6 +5,7 @@ import zipfile
 from datetime import datetime
 
 import requests
+import urllib3
 from loguru import logger
 
 import env
@@ -22,16 +23,40 @@ FILE_NAME_LATEST = "phapdien_latest.zip"
 PATH_ZIP_LOCAL = os.path.join(config_by_path.PATH_FOLDER_OUTPUT, FILE_NAME_LATEST)
 PATH_EXTRACT_DIR = os.path.join(config_by_path.PATH_FOLDER_OUTPUT, "extracted")
 
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 
 def download_file(url, dest_path):
     logger.info(f"🚀 Đang tải file từ: {url}")
-    proxy_url = f"https://{random.choice(env.PROXY_GATEWAYS)}/"
     proxy_payload = {"url": url, "method": "GET"}
+    request_headers = {
+        "Accept": "*/*",
+        "Content-Type": "application/json",
+        "User-Agent": "data-pipeline-phapdien/1.0",
+    }
+    gateways = list(env.PROXY_GATEWAYS)
+    random.shuffle(gateways)
+    last_error = None
 
-    response = requests.post(
-        proxy_url, json=proxy_payload, stream=True, timeout=60, verify=False
-    )
-    response.raise_for_status()
+    for gateway in gateways:
+        proxy_url = f"https://{gateway}/"
+        try:
+            logger.info(f"Downloading through proxy: {proxy_url}")
+            response = requests.post(
+                proxy_url,
+                json=proxy_payload,
+                headers=request_headers,
+                stream=True,
+                timeout=60,
+                verify=False,
+            )
+            response.raise_for_status()
+            break
+        except requests.RequestException as exc:
+            last_error = exc
+            logger.warning(f"Proxy {proxy_url} failed: {exc}. Trying next proxy...")
+    else:
+        raise RuntimeError("Cannot download ZIP through any proxy gateway") from last_error
 
     with open(dest_path, "wb") as f:
         for chunk in response.iter_content(chunk_size=8192):
