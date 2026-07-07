@@ -28,7 +28,9 @@ def download_file(url, dest_path):
     proxy_url = f"https://{random.choice(env.PROXY_GATEWAYS)}/"
     proxy_payload = {"url": url, "method": "GET"}
 
-    response = requests.post(proxy_url, json=proxy_payload, stream=True, timeout=60)
+    response = requests.post(
+        proxy_url, json=proxy_payload, stream=True, timeout=60, verify=False
+    )
     response.raise_for_status()
 
     with open(dest_path, "wb") as f:
