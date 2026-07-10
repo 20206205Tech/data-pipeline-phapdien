@@ -56,7 +56,9 @@ def download_file(url, dest_path):
             last_error = exc
             logger.warning(f"Proxy {proxy_url} failed: {exc}. Trying next proxy...")
     else:
-        raise RuntimeError("Cannot download ZIP through any proxy gateway") from last_error
+        raise RuntimeError(
+            "Cannot download ZIP through any proxy gateway"
+        ) from last_error
 
     with open(dest_path, "wb") as f:
         for chunk in response.iter_content(chunk_size=8192):

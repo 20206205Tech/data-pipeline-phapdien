@@ -61,10 +61,8 @@ QDRANT_COLLECTION_NAME = (
 )
 
 
-
-
-
-PROXY_GATEWAYS = ["20206205.work.gd", "toeic.work.gd", "hust.work.gd"]
-
-
-
+PROXY_GATEWAYS = [
+    "20206205.work.gd",
+    "toeic.work.gd",
+    # "hust.work.gd"
+]
